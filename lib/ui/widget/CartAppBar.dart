@@ -1,46 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:ui_ecommerce/ui/theme/app_theme.dart';
 
 class CartAppBar extends StatelessWidget {
-  CartAppBar({super.key});
+  const CartAppBar({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
-      padding: EdgeInsets.all(25),
+      padding: EdgeInsets.all(AppTheme.space4),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceWhite,
+        boxShadow: AppTheme.shadow1,
+      ),
       child: Row(
         children: [
           InkWell(
-            onTap: () {
-              Navigator.pushNamed(context, '/');
-            },
-            child: Icon(
-              Icons.arrow_back,
-              size: 30,
-              color: Colors.blueAccent,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(left: 20),
-            child: Text(
-              "🛒",
-              style: TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.bold,
-                color: Colors.blueAccent,
+            onTap: () => Navigator.pop(context),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppTheme.primaryContainer,
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
+              child: const Icon(Icons.arrow_back, size: 24, color: AppTheme.primary),
             ),
           ),
-          Spacer(),
-          Icon(
-            Icons.more_vert,
-            size: 30,
-            color: Colors.blue,
-          )
+          SizedBox(width: AppTheme.space4),
+          const Text(
+            "🛒",
+            style: TextStyle(fontSize: 20),
+          ),
+          const Spacer(),
+          Container(
+            decoration: BoxDecoration(
+              color: AppTheme.primaryContainer,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+            child: const Icon(Icons.more_vert, size: 24, color: AppTheme.primary),
+          ),
         ],
       ),
     );
   }
-
-  
 }

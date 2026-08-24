@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ui/theme/app_theme.dart';
 import 'pages/auth/login_page.dart';
 import 'pages/auth/register_page.dart';
 import 'pages/account_page.dart';
@@ -13,14 +14,18 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
-
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       initialRoute: 'HomePage',
+      theme: ThemeData(
+        fontFamily: 'Inter',
+        colorScheme: ColorScheme.fromSeed(seedColor: AppTheme.primary),
+        useMaterial3: true,
+      ),
       routes: {
         'LoginPage': (context) => const LoginPage(),
         'RegisterPage': (context) => const RegisterPage(),
@@ -28,8 +33,8 @@ class MyApp extends StatelessWidget {
         'ChangePasswordPage': (context) => const ChangePasswordPage(),
         'CartPage': (context) => const CartPage(),
         'HomePage': (context) => const HomePage(),
-        'ListChatPage':(context) => ListChatPage(),
-        'DetailChatPage':(context) => ChatScreen(contactName: 'Nike Official')
+        'ListChatPage': (context) => ListChatPage(),
+        'DetailChatPage': (context) => const ChatScreen(contactName: 'Nike Official'),
       },
     );
   }

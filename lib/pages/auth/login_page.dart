@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:ui_ecommerce/ui/theme/app_theme.dart';
 
 final _formKey = GlobalKey<FormState>();
 final TextEditingController _emailController = TextEditingController();
-final TextEditingController _usernameController = TextEditingController();
 final TextEditingController _passwordController = TextEditingController();
 
 class LoginPage extends StatefulWidget {
@@ -14,36 +14,247 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   bool isPasswordVisible = true;
+  bool _rememberMe = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Center(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: AppTheme.bodyGradient,
+        ),
+        child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppTheme.space6),
+              child: Column(
+                children: [
+                  SizedBox(height: AppTheme.space8),
+                  // Logo + Title
+                  _buildLogoSection(),
+                  SizedBox(height: AppTheme.space8),
+                  // Form Card
+                  Container(
+                    padding: EdgeInsets.all(AppTheme.space6),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surfaceWhite,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+                      boxShadow: AppTheme.shadow2,
+                    ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Email
+                          _buildTextField(
+                            controller: _emailController,
+                            label: 'Email',
+                            icon: Icons.email_outlined,
+                            hintText: 'Enter your email',
+                            validator: (v) {
+                              if (v == null || v.isEmpty) return 'Email is required';
+                              if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(v)) return 'Invalid email';
+                              return null;
+                            },
+                          ),
+                          SizedBox(height: AppTheme.space4),
+                          // Password
+                          _buildTextField(
+                            controller: _passwordController,
+                            label: 'Password',
+                            icon: Icons.lock_outline,
+                            hintText: 'Enter your password',
+                            obscureText: isPasswordVisible,
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                isPasswordVisible ? Icons.visibility_off : Icons.visibility,
+                                color: AppTheme.onSurfaceMuted,
+                              ),
+                              onPressed: () => setState(() => isPasswordVisible = !isPasswordVisible),
+                            ),
+                            validator: (v) {
+                              if (v == null || v.isEmpty) return 'Password is required';
+                              if (v.length < 6) return 'Min 6 characters';
+                              return null;
+                            },
+                          ),
+                          SizedBox(height: AppTheme.space3),
+                          // Remember me + Forgot
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: Checkbox(
+                                      value: _rememberMe,
+                                      activeColor: AppTheme.primary,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                                      onChanged: (v) => setState(() => _rememberMe = v ?? false),
+                                    ),
+                                  ),
+                                  SizedBox(width: AppTheme.space2),
+                                  const Text('Remember me', style: TextStyle(fontSize: 13, color: AppTheme.onSurfaceMuted)),
+                                ],
+                              ),
+                              TextButton(
+                                onPressed: () {},
+                                child: const Text('Forgot password?', style: TextStyle(color: AppTheme.primary, fontSize: 13)),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: AppTheme.space5),
+                          // Login button
+                          _buildGradientButton(
+                            label: 'Sign In',
+                            onTap: () {
+                              if (_formKey.currentState!.validate()) {
+                                Navigator.pushReplacementNamed(context, 'AccountPage');
+                              }
+                            },
+                          ),
+                          SizedBox(height: AppTheme.space4),
+                          // Social login
+                          _buildSocialDivider(),
+                          SizedBox(height: AppTheme.space3),
+                          _buildSocialButtons(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: AppTheme.space6),
+                  // Sign up link
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text("Don't have an account? ", style: TextStyle(color: AppTheme.onSurfaceMuted, fontSize: 14)),
+                      TextButton(
+                        onPressed: () => Navigator.pushNamed(context, 'RegisterPage'),
+                        child: const Text('Sign Up', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 14)),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: AppTheme.space4),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLogoSection() {
+    return Column(
+      children: [
+        Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            gradient: AppTheme.heroGradient,
+            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+            boxShadow: AppTheme.shadow2,
+          ),
+          child: const Icon(Icons.shopping_bag, color: Colors.white, size: 40),
+        ),
+        SizedBox(height: AppTheme.space3),
+        const Text(
+          'EcoGlobal',
+          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: AppTheme.onSurface),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Welcome back! Sign in to continue',
+          style: TextStyle(fontSize: 14, color: AppTheme.onSurfaceMuted),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    required String hintText,
+    bool obscureText = false,
+    Widget? suffixIcon,
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      obscureText: obscureText,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: AppTheme.onSurfaceMuted, fontSize: 13),
+        prefixIcon: Icon(icon, color: AppTheme.primary, size: 20),
+        suffixIcon: suffixIcon,
+        hintText: hintText,
+        hintStyle: const TextStyle(color: AppTheme.divider),
+        filled: true,
+        fillColor: AppTheme.scaffoldBg,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderSide: const BorderSide(color: AppTheme.divider),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderSide: const BorderSide(color: AppTheme.divider),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderSide: const BorderSide(color: AppTheme.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderSide: const BorderSide(color: AppTheme.error, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      ),
+    );
+  }
+
+  Widget _buildGradientButton({required String label, required VoidCallback onTap}) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppTheme.buttonGradient,
+        borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+        boxShadow: AppTheme.shadow2,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            alignment: Alignment.center,
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircleAvatar(
-                  backgroundImage: AssetImage('assets/images/A.png'),
-                  radius: 50,
-                ),
-                const SizedBox(height: 10),
-                _buildHeader(),
-                const SizedBox(height: 40),
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      _buildEmailField(),
-                      const SizedBox(height: 20),
-                      _buildPasswordFiled(),
-                      const SizedBox(height: 20),
-                      _buildLoginButton(context),
-                      const SizedBox(height: 20),
-                      _buildSignupLink(context),
-                    ],
+                const Icon(Icons.login, color: Colors.white, size: 18),
+                SizedBox(width: AppTheme.space2),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ],
@@ -54,118 +265,42 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  /* ==========================
-===== TAMPILAN HEADER =======
-=============================*/
-  Widget _buildHeader() {
-    return const Column(
+  Widget _buildSocialDivider() {
+    return Row(
       children: [
-        Text(
-          'Welcome Back!',
-          style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.bold,
-            color: Colors.blue,
-          ),
+        const Expanded(child: Divider(color: AppTheme.divider)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppTheme.space3),
+          child: const Text('or continue with', style: TextStyle(color: AppTheme.onSurfaceMuted, fontSize: 12)),
         ),
-        SizedBox(height: 10),
-        Text(
-          'Login to continue',
-          style: TextStyle(fontSize: 18, color: Colors.blue),
-        ),
+        const Expanded(child: Divider(color: AppTheme.divider)),
       ],
     );
   }
 
-  /* ==========================
-======= EMAIL INPUT =========
-=============================*/
-  Widget _buildEmailField() {
-    return TextFormField(
-      controller: _emailController,
-      decoration: InputDecoration(
-        labelText: 'Email',
-        prefixIcon: Icon(Icons.email, color: Colors.blueAccent),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Email tidak boleh kosong';
-        }
-        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-          return 'Format email tidak valid';
-        }
-        return null;
-      },
+  Widget _buildSocialButtons() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _socialButton(Icons.g_mobiledata, 'Google'),
+        SizedBox(width: AppTheme.space4),
+        _socialButton(Icons.apple, 'Apple'),
+      ],
     );
   }
 
-  /* ==========================
-======= PASSWORD INPUT ======
-=============================*/
-  Widget _buildPasswordFiled() {
-    return TextFormField(
-      controller: _passwordController,
-      decoration: InputDecoration(
-        labelText: 'Password',
-        prefixIcon: Icon(Icons.lock, color: Colors.blueAccent),
-        suffixIcon: IconButton(
-          icon: Icon(
-            // Mengganti ikon berdasarkan kondisi state
-            isPasswordVisible ? Icons.visibility_off : Icons.visibility,
-          ),
-          onPressed: () {
-            // Memperbarui state saat ikon ditekan
-            setState(() {
-              isPasswordVisible = !isPasswordVisible;
-            });
-          },
+  Widget _socialButton(IconData icon, String label) {
+    return InkWell(
+      onTap: () {},
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceWhite,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          border: Border.all(color: AppTheme.divider),
+          boxShadow: AppTheme.shadow1,
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-      obscureText: isPasswordVisible,
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Password tidak boleh kosong';
-        }
-        if (value.length < 6) {
-          return 'Password minimal 6 karakter';
-        }
-        return null;
-      },
-    );
-  }
-
-  /* ==========================
-======= LOGIN BUTTON ========
-=============================*/
-  Widget _buildLoginButton(BuildContext context) {
-    return ElevatedButton(
-      onPressed: () {
-        if (_formKey.currentState!.validate()) {
-          Navigator.pushReplacementNamed(context, 'AccountPage');
-        }
-      },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.blue,
-        padding: EdgeInsets.symmetric(horizontal: 80, vertical: 15),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-      ),
-      child: Text('Login', style: TextStyle(color: Colors.white, fontSize: 18)),
-    );
-  }
-
-  /* ==========================
-======= SIGN UP BUTTON ======
-=============================*/
-  Widget _buildSignupLink(BuildContext context) {
-    return TextButton(
-      onPressed: () {
-        Navigator.pushNamed(context, 'RegisterPage');
-      },
-      child: Text(
-        'Dont have an account? Sign Up',
-        style: TextStyle(color: Colors.blue),
+        child: Icon(icon, size: 24, color: AppTheme.onSurface),
       ),
     );
   }

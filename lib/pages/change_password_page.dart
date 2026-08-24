@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_ecommerce/ui/theme/app_theme.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -13,36 +14,201 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   final _newPassController = TextEditingController();
   final _confirmPassController = TextEditingController();
 
-  String oldPassword = 'admin';
-
   bool _obscureOld = true;
   bool _obscureNew = true;
   bool _obscureConfirm = true;
+  String oldPassword = 'admin';
+
+  // Password strength
+  int _getStrength(String pw) {
+    int score = 0;
+    if (pw.length >= 6) score++;
+    if (pw.length >= 10) score++;
+    if (RegExp(r'[A-Z]').hasMatch(pw)) score++;
+    if (RegExp(r'[0-9]').hasMatch(pw)) score++;
+    if (RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(pw)) score++;
+    return score;
+  }
+
+  String _getStrengthLabel(int score) {
+    if (score <= 1) return 'Weak';
+    if (score <= 3) return 'Medium';
+    return 'Strong';
+  }
+
+  Color _getStrengthColor(int score) {
+    if (score <= 1) return AppTheme.error;
+    if (score <= 3) return AppTheme.warning;
+    return AppTheme.success;
+  }
+
+  @override
+  void dispose() {
+    _oldPassController.dispose();
+    _newPassController.dispose();
+    _confirmPassController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Change Password')),
-      body: Center(
-        child: Container(
-          padding: const EdgeInsets.all(24),
+      backgroundColor: AppTheme.scaffoldBg,
+      appBar: AppBar(
+        backgroundColor: AppTheme.surfaceWhite,
+        foregroundColor: AppTheme.onSurface,
+        elevation: 0,
+        leading: IconButton(
+          icon: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(color: AppTheme.primaryContainer, borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+            child: const Icon(Icons.arrow_back, color: AppTheme.primary, size: 20),
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Change Password',
+          style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.onSurface),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(AppTheme.space5),
           child: Form(
             key: _formKey,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildOldPasswordFiled(),
-                SizedBox(height: 20),
-                _buildNewPasswordFiled(),
-                SizedBox(height: 20),
-                _buildConfirmPasswordFiled(),
-                SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      Navigator.pop(context);
-                    }
+                // Header icon
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.heroGradient,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                      boxShadow: AppTheme.shadow2,
+                    ),
+                    child: const Icon(Icons.lock_reset, color: Colors.white, size: 40),
+                  ),
+                ),
+                SizedBox(height: AppTheme.space5),
+                const Text(
+                  'Create a strong password to keep your account safe.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, color: AppTheme.onSurfaceMuted),
+                ),
+                SizedBox(height: AppTheme.space5),
+                // Old password
+                _buildPasswordField(
+                  controller: _oldPassController,
+                  label: 'Current Password',
+                  hintText: 'Enter current password',
+                  obscureText: _obscureOld,
+                  onToggle: () => setState(() => _obscureOld = !_obscureOld),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return 'Current password is required';
+                    if (v != oldPassword) return 'Password is incorrect';
+                    return null;
                   },
-                  child: Text('Change Password'),
+                ),
+                SizedBox(height: AppTheme.space4),
+                // New password
+                _buildPasswordField(
+                  controller: _newPassController,
+                  label: 'New Password',
+                  hintText: 'Enter new password',
+                  obscureText: _obscureNew,
+                  onToggle: () => setState(() => _obscureNew = !_obscureNew),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return 'New password is required';
+                    if (v.length < 6) return 'Min 6 characters';
+                    return null;
+                  },
+                  showStrength: true,
+                ),
+                SizedBox(height: AppTheme.space4),
+                // Confirm password
+                _buildPasswordField(
+                  controller: _confirmPassController,
+                  label: 'Confirm New Password',
+                  hintText: 'Confirm your new password',
+                  obscureText: _obscureConfirm,
+                  onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return 'Please confirm your password';
+                    if (v != _newPassController.text) return 'Passwords do not match';
+                    return null;
+                  },
+                ),
+                SizedBox(height: AppTheme.space6),
+                // Save button
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.buttonGradient,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                    boxShadow: AppTheme.shadow2,
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        if (_formKey.currentState!.validate()) {
+                          oldPassword = _newPassController.text;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Row(
+                                children: [Icon(Icons.check_circle, color: Colors.white), SizedBox(width: 8), Text('Password updated successfully!')],
+                              ),
+                              backgroundColor: AppTheme.success,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+                            ),
+                          );
+                          final navigator = Navigator.of(context);
+                          Future.delayed(const Duration(milliseconds: 800), () { if (mounted) navigator.pop(); });
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        alignment: Alignment.center,
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.save, color: Colors.white, size: 18),
+                            SizedBox(width: 8),
+                            Text('Save Password', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: AppTheme.space5),
+                // Security tips
+                Container(
+                  padding: EdgeInsets.all(AppTheme.space4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF2FF),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+                    border: Border.all(color: AppTheme.primaryContainer),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(Icons.lightbulb, color: AppTheme.primary, size: 18),
+                          SizedBox(width: 8),
+                          Text('Security Tips', style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.onSurface)),
+                        ],
+                      ),
+                      SizedBox(height: AppTheme.space3),
+                      _tipItem('Use at least 6 characters'),
+                      _tipItem('Mix uppercase and lowercase letters'),
+                      _tipItem('Add numbers or special characters'),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -52,109 +218,96 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     );
   }
 
-  /* ==========================
-======= PASSWORD OLD ==========
-=============================*/
-  Widget _buildOldPasswordFiled() {
-    return TextFormField(
-      controller: _oldPassController,
-      decoration: InputDecoration(
-        labelText: 'Password Lama',
-        prefixIcon: Icon(Icons.lock, color: Colors.blueAccent),
-        suffixIcon: IconButton(
-          icon: Icon(
-            // Mengganti ikon berdasarkan kondisi state
-            _obscureOld ? Icons.visibility_off : Icons.visibility,
+  Widget _buildPasswordField({
+    required TextEditingController controller,
+    required String label,
+    required String hintText,
+    required bool obscureText,
+    required VoidCallback onToggle,
+    required String? Function(String?)? validator,
+    bool showStrength = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.onSurface)),
+        SizedBox(height: AppTheme.space2),
+        TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          validator: validator,
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: const TextStyle(color: AppTheme.divider),
+            filled: true,
+            fillColor: AppTheme.surfaceWhite,
+            suffixIcon: IconButton(
+              icon: Icon(obscureText ? Icons.visibility_off : Icons.visibility, color: AppTheme.onSurfaceMuted),
+              onPressed: onToggle,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              borderSide: const BorderSide(color: AppTheme.divider),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              borderSide: const BorderSide(color: AppTheme.divider),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              borderSide: const BorderSide(color: AppTheme.primary, width: 2),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              borderSide: const BorderSide(color: AppTheme.error),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              borderSide: const BorderSide(color: AppTheme.error, width: 2),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
-          onPressed: () {
-            // Memperbarui state saat ikon ditekan
-            setState(() {
-              _obscureOld = !_obscureOld;
-            });
-          },
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-      obscureText: _obscureOld,
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Password tidak boleh kosong';
-        }
-        if (value != oldPassword) {
-          return 'Password Lama Salah';
-        }
-        return null;
-      },
+        if (showStrength && controller.text.isNotEmpty) ...[
+          SizedBox(height: AppTheme.space2),
+          _buildStrengthIndicator(_getStrength(controller.text)),
+        ],
+      ],
     );
   }
 
-  /* ==========================
-======= PASSWORD NEW ==========
-=============================*/
-  Widget _buildNewPasswordFiled() {
-    return TextFormField(
-      controller: _newPassController,
-      decoration: InputDecoration(
-        labelText: 'Password Baru',
-        prefixIcon: Icon(Icons.lock, color: Colors.blueAccent),
-        suffixIcon: IconButton(
-          icon: Icon(
-            // Mengganti ikon berdasarkan kondisi state
-            _obscureNew ? Icons.visibility_off : Icons.visibility,
-          ),
-          onPressed: () {
-            // Memperbarui state saat ikon ditekan
-            setState(() {
-              _obscureNew = !_obscureNew;
-            });
-          },
+  Widget _buildStrengthIndicator(int score) {
+    final label = _getStrengthLabel(score);
+    final color = _getStrengthColor(score);
+    return Row(
+      children: [
+        Expanded(
+          flex: score,
+          child: Container(height: 4, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-      ),
-      obscureText: _obscureNew,
-      validator: (value) {
-        if (value == null || value.isEmpty) {
-          return 'Password tidak boleh kosong';
-        }
-        if (value.length < 6) {
-          return 'Password minimal 6 karakter';
-        }
-        return null;
-      },
+        Expanded(
+          flex: 5 - score,
+          child: ClipRRect(
+            borderRadius: BorderRadius.only(bottomRight: Radius.circular(2)),
+            child: Container(height: 4, color: AppTheme.divider),
+          ),
+        ),
+        SizedBox(width: AppTheme.space2),
+        Text(label, style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w500)),
+      ],
     );
   }
 
-  /* ==========================
-======= PASSWORD CONFIRM ======
-=============================*/
-  Widget _buildConfirmPasswordFiled() {
-    return TextFormField(
-      controller: _confirmPassController,
-      decoration: InputDecoration(
-        labelText: 'Confirm Password Baru',
-        prefixIcon: Icon(Icons.lock, color: Colors.blueAccent),
-        suffixIcon: IconButton(
-          icon: Icon(
-            // Mengganti ikon berdasarkan kondisi state
-            _obscureConfirm ? Icons.visibility_off : Icons.visibility,
-          ),
-          onPressed: () {
-            // Memperbarui state saat ikon ditekan
-            setState(() {
-              _obscureConfirm = !_obscureConfirm;
-            });
-          },
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+  Widget _tipItem(String text) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppTheme.space2),
+      child: Row(
+        children: [
+          const Icon(Icons.check_circle, color: AppTheme.success, size: 16),
+          SizedBox(width: AppTheme.space2),
+          Text(text, style: const TextStyle(fontSize: 12, color: AppTheme.onSurfaceMuted)),
+        ],
       ),
-      obscureText: _obscureConfirm,
-      validator: (value) {
-        if (_confirmPassController.text != _newPassController.text) {
-          return 'Password Baru dan Confirm Password tidak cocok';
-        }
-        oldPassword = _newPassController.text;
-        return null;
-      },
     );
   }
 }

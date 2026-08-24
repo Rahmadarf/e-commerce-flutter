@@ -1,116 +1,115 @@
 import 'package:flutter/material.dart';
+import 'package:ui_ecommerce/ui/theme/app_theme.dart';
 
 class ItemWidget extends StatelessWidget {
   const ItemWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-
-    final List<String> myProductName = [
-      "Outfit",
-      "Makanan",
-      "Skincare",
-      "Elektronik"
-    ];
+    final List<String> myProductName = ["Outfit", "Makanan", "Skincare", "Elektronik"];
 
     return GridView.count(
       childAspectRatio: 0.68,
-      physics: NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 2,
       shrinkWrap: true,
+      padding: EdgeInsets.symmetric(horizontal: AppTheme.space4, vertical: AppTheme.space4),
       children: [
-        for(int i = 0; i < myProductName.length; i++)
-        Container(
-          padding: EdgeInsets.only(left: 15, right: 15, top: 8),
-          margin: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: Colors.blue,
-                      borderRadius: BorderRadius.circular(20)
-                    ),
-                    child: Text(
-                      '-58%',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold
+        for (int i = 0; i < myProductName.length; i++)
+          Container(
+            margin: EdgeInsets.symmetric(vertical: AppTheme.space3, horizontal: AppTheme.space4),
+            decoration: BoxDecoration(
+              color: AppTheme.surfaceWhite,
+              borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+              boxShadow: AppTheme.shadow2,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(left: AppTheme.space3, top: AppTheme.space3, right: AppTheme.space3),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.badgeGradient,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                        ),
+                        child: const Text(
+                          '-58%',
+                          style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () {},
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceWhite,
+                            shape: BoxShape.circle,
+                            boxShadow: AppTheme.shadow1,
+                          ),
+                          child: const Icon(Icons.favorite_border, size: 20, color: AppTheme.error),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => Navigator.pushNamed(context, 'ItemsPage'),
+                    child: Container(
+                      margin: const EdgeInsets.all(10),
+                      child: Image.asset(
+                        'assets/images/items/${i + 1}.png',
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
-                  Icon(
-                    Icons.favorite_border,
-                    color: Colors.red,
-                  )
-                ],
-              ),
-              InkWell(
-                onTap: () {
-                  Navigator.pushNamed(context, 'ItemsPage');
-                },
-                child: Container(
-                  margin: EdgeInsets.all(10),
-                  child: Image.asset(
-                    'assets/images/items/${i + 1}.png',
-                    height: 100,
-                    width: 100,
-                  ),
                 ),
-              ),
-              Container(
-                padding: EdgeInsets.only(bottom: 8),
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  myProductName[i],
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue,
-                  ),
-                ),
-              ),
-              Container(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Write Product Description',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.blue
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 5),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '\$65',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppTheme.space3, vertical: AppTheme.space2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        myProductName[i],
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.onSurface),
                       ),
-                    ),
-                    Icon(
-                      Icons.shopping_cart,
-                      color: Colors.blue,
-                    )
-                  ],
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Write Product Description',
+                        style: TextStyle(fontSize: 12, color: AppTheme.onSurfaceMuted),
+                      ),
+                    ],
+                  ),
                 ),
-              )
-            ],
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppTheme.space3, vertical: AppTheme.space2),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        '\$65',
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppTheme.primary),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.buttonGradient,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.shopping_cart, size: 18, color: Colors.white),
+                          onPressed: () {},
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     );
   }

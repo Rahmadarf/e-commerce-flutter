@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:badges/badges.dart' as badges;
+import 'package:ui_ecommerce/ui/theme/app_theme.dart';
 
 class HomeAppBar extends StatelessWidget {
   const HomeAppBar({super.key});
@@ -7,49 +8,55 @@ class HomeAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white,
-      padding: EdgeInsets.all(25),
+      padding: EdgeInsets.all(AppTheme.space6),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceWhite,
+        boxShadow: AppTheme.shadow1,
+      ),
       child: Row(
         children: [
-          Icon(
-            Icons.sort,
-            size: 30,
-            color: Colors.blue,
+          Container(
+            decoration: BoxDecoration(
+              color: AppTheme.primaryContainer,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+            child: const Icon(Icons.sort, size: 24, color: AppTheme.primary),
           ),
-          Padding(
-            padding: const EdgeInsets.only(left: 20),
-            child: Text(
-              "EcoGlobal",
-              style: TextStyle(
-                fontSize: 23,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
-              ),
+          SizedBox(width: AppTheme.space4),
+          const Text(
+            "EcoGlobal",
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primary,
             ),
           ),
-          Spacer(),
+          const Spacer(),
           badges.Badge(
             badgeStyle: badges.BadgeStyle(
-              badgeColor: Colors.red,
-              padding: EdgeInsets.all(7)
+              badgeColor: AppTheme.error,
+              padding: const EdgeInsets.all(4),
             ),
-            badgeContent: Text(
+            badgeContent: const Text(
               "7",
-              style: TextStyle(
-                color: Colors.white,
-              ),
+              style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
             ),
             child: InkWell(
-              onTap: () {
-                Navigator.pushNamed(context, 'ListChatPage');
-              },
-              child: Icon(
-                Icons.message_sharp,
-                size: 32,
-                color: Colors.blueAccent,
+              onTap: () => Navigator.pushNamed(context, 'ListChatPage'),
+              child: Container(
+                padding: const EdgeInsets.all(AppTheme.space2),
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+                child: const Icon(
+                  Icons.message_sharp,
+                  size: 24,
+                  color: AppTheme.primary,
+                ),
               ),
             ),
-          )
+          ),
         ],
       ),
     );
