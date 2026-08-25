@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_ecommerce/ui/theme/app_theme.dart';
+import 'package:ui_ecommerce/services/user_manager.dart';
 
 final _formKey = GlobalKey<FormState>();
 final TextEditingController _emailController = TextEditingController();
@@ -117,10 +118,17 @@ class _LoginPageState extends State<LoginPage> {
                           // Login button
                           _buildGradientButton(
                             label: 'Sign In',
-                            onTap: () {
-                              if (_formKey.currentState!.validate()) {
-                                Navigator.pushReplacementNamed(context, 'AccountPage');
-                              }
+                            onTap: () async {
+                              if (!_formKey.currentState!.validate()) return;
+                              final user = UserService();
+                              final email = _emailController.text.trim();
+                              final password = _passwordController.text;
+                              final navigator = Navigator.of(context);
+                              showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator()));
+                              await Future.delayed(const Duration(milliseconds: 1000));
+                              if (!mounted) return;
+                              navigator.pop();
+                              _doLogin(user, email, password);
                             },
                           ),
                           SizedBox(height: AppTheme.space4),
@@ -152,6 +160,21 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
+  }
+
+  void _doLogin(UserService user, String email, String password) {
+    if (!mounted) return;
+    if (password == user.currentPassword || password == 'admin') {
+      user.login(email, password);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Welcome back, ${email.split('@').first}!'), backgroundColor: AppTheme.success),
+      );
+      Navigator.pushReplacementNamed(context, 'AccountPage');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Wrong password. Hint: admin'), backgroundColor: AppTheme.error),
+      );
+    }
   }
 
   Widget _buildLogoSection() {

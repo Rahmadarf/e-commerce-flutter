@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_ecommerce/ui/theme/app_theme.dart';
+import 'package:ui_ecommerce/services/user_manager.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -17,7 +18,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   bool _obscureOld = true;
   bool _obscureNew = true;
   bool _obscureConfirm = true;
-  String oldPassword = 'admin';
+  // old password is managed by UserService
 
   // Password strength
   int _getStrength(String pw) {
@@ -107,7 +108,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   onToggle: () => setState(() => _obscureOld = !_obscureOld),
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Current password is required';
-                    if (v != oldPassword) return 'Password is incorrect';
+                    final user = UserService();
+                    if (v != user.currentPassword) return 'Password is incorrect';
                     return null;
                   },
                 ),
@@ -151,21 +153,27 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   child: Material(
                     color: Colors.transparent,
                     child: InkWell(
-                      onTap: () {
-                        if (_formKey.currentState!.validate()) {
-                          oldPassword = _newPassController.text;
-                          ScaffoldMessenger.of(context).showSnackBar(
+                      onTap: () async {
+                        if (!_formKey.currentState!.validate()) return;
+                        final navigator = Navigator.of(context);
+                        final messenger = ScaffoldMessenger.of(context);
+                        final user = UserService();
+                        final result = await user.changePassword(_oldPassController.text, _newPassController.text);
+                        if (!mounted) return;
+                        if (result) {
+                          navigator.pop();
+                          messenger.showSnackBar(
                             SnackBar(
-                              content: const Row(
-                                children: [Icon(Icons.check_circle, color: Colors.white), SizedBox(width: 8), Text('Password updated successfully!')],
-                              ),
+                              content: const Row(children: [Icon(Icons.check_circle, color: Colors.white), SizedBox(width: 8), Text('Password updated!')],),
                               backgroundColor: AppTheme.success,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
                             ),
                           );
-                          final navigator = Navigator.of(context);
-                          Future.delayed(const Duration(milliseconds: 800), () { if (mounted) navigator.pop(); });
+                        } else {
+                          messenger.showSnackBar(
+                            const SnackBar(content: Text('Current password is incorrect'), backgroundColor: AppTheme.error),
+                          );
                         }
                       },
                       borderRadius: BorderRadius.circular(AppTheme.radiusFull),

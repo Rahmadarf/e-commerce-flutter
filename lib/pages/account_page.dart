@@ -208,20 +208,21 @@ class AccountPage extends StatelessWidget {
 
   Widget _buildSettingsGrid(BuildContext context) {
     final settings = [
-      {'icon': Icons.person_outline, 'label': 'Edit Profile', 'route': null},
+      {'icon': Icons.person_outline, 'label': 'Edit Profile', 'route': 'ProfilePage'},
       {'icon': Icons.lock_outline, 'label': 'Change Password', 'route': 'ChangePasswordPage'},
-      {'icon': Icons.shield_outlined, 'label': 'Privacy', 'route': null},
-      {'icon': Icons.language, 'label': 'Language', 'route': null},
-      {'icon': Icons.dark_mode_outlined, 'label': 'Dark Mode', 'route': null},
-      {'icon': Icons.help_outline, 'label': 'Help & FAQ', 'route': null},
-      {'icon': Icons.info_outline, 'label': 'About Us', 'route': null},
-      {'icon': Icons.logout, 'label': 'Logout', 'route': null},
+      {'icon': Icons.shield_outlined, 'label': 'Privacy', 'route': 'PrivacyPage'},
+      {'icon': Icons.language, 'label': 'Language', 'route': 'LanguagePage'},
+      {'icon': Icons.dark_mode_outlined, 'label': 'Dark Mode', 'route': 'DarkModePage'},
+      {'icon': Icons.help_outline, 'label': 'Help & FAQ', 'route': 'HelpPage'},
+      {'icon': Icons.info_outline, 'label': 'About Us', 'route': 'AboutPage'},
+      {'icon': Icons.logout, 'label': 'Logout', 'route': 'LogoutPage'},
     ];
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisSpacing: AppTheme.space3,
+      mainAxisSpacing: AppTheme.space3,
       childAspectRatio: 2.5,
       children: settings.map((s) {
         final isLogout = s['label'] == 'Logout';

@@ -8,6 +8,12 @@ import 'pages/cart_page.dart';
 import 'pages/home_page.dart';
 import 'pages/list_chat.dart';
 import 'pages/detail_chat.dart';
+import 'pages/profile_page.dart';
+import 'pages/privacy_page.dart';
+import 'pages/language_page.dart';
+import 'pages/dark_mode_page.dart';
+import 'pages/help_page.dart';
+import 'pages/about_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,10 +41,13 @@ class MyApp extends StatelessWidget {
         'HomePage': (context) => const HomePage(),
         'ListChatPage': (context) => ListChatPage(),
         'DetailChatPage': (context) => const ChatScreen(contactName: 'Nike Official'),
+        'ProfilePage': (context) => const ProfilePage(),
+        'PrivacyPage': (context) => const PrivacyPage(),
+        'LanguagePage': (context) => const LanguagePage(),
+        'DarkModePage': (context) => const DarkModePage(),
+        'HelpPage': (context) => const HelpPage(),
+        'AboutPage': (context) => const AboutPage(),
       },
     );
   }
 }
-
-
-

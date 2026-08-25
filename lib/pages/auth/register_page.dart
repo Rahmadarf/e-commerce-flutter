@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_ecommerce/ui/theme/app_theme.dart';
+import 'package:ui_ecommerce/services/user_manager.dart';
 
 final _formKey = GlobalKey<FormState>();
 final TextEditingController _usernameController = TextEditingController();
@@ -141,9 +142,18 @@ class _RegisterPageState extends State<RegisterPage> {
                           // Register button
                           _buildGradientButton(
                             label: 'Create Account',
-                            onTap: () {
+                            onTap: () async {
                               if (_formKey.currentState!.validate() && _agreeTerms) {
-                                Navigator.pushReplacementNamed(context, 'AccountPage');
+                                final user = UserService();
+                                final name = _usernameController.text.trim();
+                                final email = _emailController.text.trim();
+                                final password = _passwordController.text;
+                                final registerNav = Navigator.of(context);
+                                showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator()));
+                                await Future.delayed(const Duration(milliseconds: 1000));
+                                if (!mounted) return;
+                                registerNav.pop();
+                                _doRegister(user, name, email, password);
                               } else if (!_agreeTerms) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(content: Text('Please agree to terms'), backgroundColor: AppTheme.error),
@@ -179,6 +189,15 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       ),
     );
+  }
+
+  void _doRegister(UserService user, String name, String email, String password) {
+    if (!mounted) return;
+    user.register(name, email, password);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Account created! Welcome, $name'), backgroundColor: AppTheme.success),
+    );
+    Navigator.pushReplacementNamed(context, 'AccountPage');
   }
 
   Widget _regField({
