@@ -3,8 +3,17 @@ import 'package:ui_ecommerce/ui/theme/app_theme.dart';
 import 'package:ui_ecommerce/services/user_manager.dart';
 import 'package:ui_ecommerce/services/dummy_data.dart';
 
-class WishlistPage extends StatelessWidget {
+class WishlistPage extends StatefulWidget {
   const WishlistPage({super.key});
+
+  @override
+  State<WishlistPage> createState() => _WishlistPageState();
+}
+
+class _WishlistPageState extends State<WishlistPage> {
+  void _refresh() {
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +38,7 @@ class WishlistPage extends StatelessWidget {
         actions: [
           if (items.isNotEmpty)
             TextButton(
-              onPressed: () {
-                confirmClearWishlist(context);
-              },
+              onPressed: () => confirmClearWishlist(context),
               child: const Text('Clear All', style: TextStyle(color: AppTheme.error, fontSize: 13)),
             ),
           SizedBox(width: AppTheme.space3),
@@ -43,7 +50,10 @@ class WishlistPage extends StatelessWidget {
               padding: EdgeInsets.all(AppTheme.space4),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.68, crossAxisSpacing: AppTheme.space3, mainAxisSpacing: AppTheme.space3),
               itemCount: items.length,
-              itemBuilder: (context, index) => _WishlistItemCard(item: items[index], onRemove: () { removeFromWishlist(items[index].product.id); }),
+              itemBuilder: (context, index) => _WishlistItemCard(item: items[index], onRemove: () {
+                removeFromWishlist(items[index].product.id);
+                _refresh();
+              }),
             ),
     );
   }
@@ -80,6 +90,7 @@ class WishlistPage extends StatelessWidget {
             onPressed: () {
               wishlistItems.clear();
               Navigator.pop(context);
+              _refresh();
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Wishlist cleared'), backgroundColor: AppTheme.error));
             },
             style: ElevatedButton.styleFrom(backgroundColor: AppTheme.error, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd))),

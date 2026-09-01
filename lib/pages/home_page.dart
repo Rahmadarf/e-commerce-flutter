@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:ui_ecommerce/pages/account_page.dart';
 import 'package:ui_ecommerce/pages/cart_page.dart';
-import 'package:ui_ecommerce/services/dummy_data.dart';
 import 'package:ui_ecommerce/ui/theme/app_theme.dart';
-import 'package:ui_ecommerce/ui/widget/CategoriesWidget.dart';
-import 'package:ui_ecommerce/ui/widget/ItemWidget.dart';
-import 'package:ui_ecommerce/ui/widget/HomeAppBar.dart';
-import 'package:ui_ecommerce/ui/widget/FlashSaleWidget.dart';
+import 'package:ui_ecommerce/ui/widget/categories_widget.dart';
+import 'package:ui_ecommerce/ui/widget/item_widget.dart';
+import 'package:ui_ecommerce/ui/widget/home_app_bar.dart';
+import 'package:ui_ecommerce/ui/widget/flash_sale_widget.dart';
 import 'package:ui_ecommerce/ui/widget/promo_banner.dart';
 
 class HomePage extends StatefulWidget {
@@ -27,8 +26,8 @@ class _HomePageState extends State<HomePage> {
       body: PageView(
         controller: _pageController,
         onPageChanged: (index) => setState(() => _currentIndex = index),
-        children: const [HomePageContent(), CartPage(), AccountPage()],
         physics: const NeverScrollableScrollPhysics(),
+        children: const [HomePageContent(), CartPage(), AccountPage()],
       ),
       bottomNavigationBar: CurvedNavigationBar(
         backgroundColor: Colors.transparent,
@@ -97,64 +96,37 @@ class HomePageContent extends StatelessWidget {
                   ),
                   Padding(
                     padding: EdgeInsets.all(screenWidth * 0.08),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 4,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: screenWidth * 0.42 - screenWidth * 0.16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppTheme.warning,
+                              borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                            ),
+                            child: const Text('🔥 FLASH SALE', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                           ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.warning,
-                            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-                          ),
-                          child: const Text(
-                            '🔥 FLASH SALE',
-                            style: TextStyle(
+                          const SizedBox(height: 10),
+                          const Text('Diskon Hingga', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                          const Text('70% OFF', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold, height: 1.1)),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(
                               color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
+                              borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                              boxShadow: AppTheme.shadow2,
                             ),
+                            child: const Text('Belanja Sekarang →', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 13)),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Diskon Hingga',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const Text(
-                          '70% OFF',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            height: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-                            boxShadow: AppTheme.shadow2,
-                          ),
-                          child: const Text(
-                            'Belanja Sekarang →',
-                            style: TextStyle(
-                              color: AppTheme.primary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
