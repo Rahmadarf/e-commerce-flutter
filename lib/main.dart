@@ -14,6 +14,8 @@ import 'pages/language_page.dart';
 import 'pages/dark_mode_page.dart';
 import 'pages/help_page.dart';
 import 'pages/about_page.dart';
+import 'pages/order_history_page.dart';
+import 'pages/wishlist_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -47,6 +49,8 @@ class MyApp extends StatelessWidget {
         'DarkModePage': (context) => const DarkModePage(),
         'HelpPage': (context) => const HelpPage(),
         'AboutPage': (context) => const AboutPage(),
+        'OrderHistoryPage': (context) => const OrderHistoryPage(),
+        'WishlistPage': (context) => const WishlistPage(),
       },
     );
   }

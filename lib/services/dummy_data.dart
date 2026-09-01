@@ -80,3 +80,62 @@ void removeCartItem(int productId) {
 void clearCart() {
   dummyCart.clear();
 }
+
+// ===== Wishlist =====
+class WishlistItem {
+  final Product product;
+  WishlistItem({required this.product});
+}
+
+final List<WishlistItem> wishlistItems = [];
+
+bool isWishlisted(int productId) => wishlistItems.any((w) => w.product.id == productId);
+void addToWishlist(Product product) => wishlistItems.add(WishlistItem(product: product));
+void removeFromWishlist(int productId) => wishlistItems.removeWhere((w) => w.product.id == productId);
+
+// ===== Order =====
+class OrderItemEntry {
+  final int productId;
+  final String name;
+  final String image;
+  final double price;
+  final int quantity;
+  final String color;
+
+  const OrderItemEntry({required this.productId, required this.name, required this.image, required this.price, required this.quantity, required this.color});
+}
+
+class Order {
+  final String orderId;
+  final DateTime orderDate;
+  final List<OrderItemEntry> items;
+  final double total;
+  final String status; // 'Processing', 'Shipped', 'Delivered'
+
+  const Order({required this.orderId, required this.orderDate, required this.items, required this.total, required this.status});
+}
+
+final List<Order> orders = [];
+
+String _generateOrderId() {
+  final now = DateTime.now();
+  return 'ORD${now.year}${(now.month).toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}-${DateTime.now().millisecondsSinceEpoch % 10000}';
+}
+
+void placeOrder(List<CartItem> cartItems, double total) {
+  final items = cartItems.map((ci) => OrderItemEntry(
+    productId: ci.product.id,
+    name: ci.product.name,
+    image: ci.product.image,
+    price: ci.product.discountedPrice,
+    quantity: ci.quantity,
+    color: ci.selectedColor,
+  )).toList();
+  orders.insert(0, Order(
+    orderId: _generateOrderId(),
+    orderDate: DateTime.now(),
+    items: items,
+    total: total,
+    status: 'Processing',
+  ));
+}

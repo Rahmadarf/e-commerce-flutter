@@ -10,7 +10,7 @@ packages:
     source: hosted
     version: "2.13.1"
   badges:
-    dependency: "direct dev"
+    dependency: "direct main"
     description:
       name: badges
       sha256: cf1c88fb3777df69ccd630b80de5267f54efa4a39381b0404a7c03d56cb7c041
@@ -66,7 +66,7 @@ packages:
     source: hosted
     version: "1.0.9"
   curved_navigation_bar:
-    dependency: "direct dev"
+    dependency: "direct main"
     description:
       name: curved_navigation_bar
       sha256: bb4ab128fcb6f4a9f0f1f72d227db531818b20218984789777f049fcbf919279

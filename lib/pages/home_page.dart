@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:ui_ecommerce/pages/account_page.dart';
 import 'package:ui_ecommerce/pages/cart_page.dart';
+import 'package:ui_ecommerce/services/dummy_data.dart';
 import 'package:ui_ecommerce/ui/theme/app_theme.dart';
 import 'package:ui_ecommerce/ui/widget/CategoriesWidget.dart';
 import 'package:ui_ecommerce/ui/widget/ItemWidget.dart';
@@ -27,6 +28,7 @@ class _HomePageState extends State<HomePage> {
         controller: _pageController,
         onPageChanged: (index) => setState(() => _currentIndex = index),
         children: const [HomePageContent(), CartPage(), AccountPage()],
+        physics: const NeverScrollableScrollPhysics(),
       ),
       bottomNavigationBar: CurvedNavigationBar(
         backgroundColor: Colors.transparent,

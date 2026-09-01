@@ -92,7 +92,22 @@ class _ProductCard extends StatelessWidget {
                 top: AppTheme.space2,
                 right: AppTheme.space2,
                 child: InkWell(
-                  onTap: () {},
+                  onTap: () {
+                    if (isWishlisted(product.id)) {
+                      removeFromWishlist(product.id);
+                    } else {
+                      addToWishlist(product);
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(isWishlisted(product.id) ? '"${product.name}" added to wishlist' : '"${product.name}" removed from wishlist'),
+                        backgroundColor: isWishlisted(product.id) ? AppTheme.success : AppTheme.error,
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusMd)),
+                        duration: const Duration(milliseconds: 1200),
+                      ),
+                    );
+                  },
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
@@ -100,7 +115,7 @@ class _ProductCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       boxShadow: AppTheme.shadow1,
                     ),
-                    child: const Icon(Icons.favorite_border, size: 18, color: AppTheme.error),
+                    child: Icon(isWishlisted(product.id) ? Icons.favorite : Icons.favorite_border, size: 18, color: AppTheme.error),
                   ),
                 ),
               ),

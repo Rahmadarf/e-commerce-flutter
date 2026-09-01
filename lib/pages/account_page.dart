@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ui_ecommerce/ui/theme/app_theme.dart';
+import 'package:ui_ecommerce/services/user_manager.dart';
 
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
@@ -34,7 +35,7 @@ class AccountPage extends StatelessWidget {
             _buildStatsRow(),
             SizedBox(height: AppTheme.space5),
             // Quick Actions
-            _buildQuickActions(),
+            _buildQuickActions(context),
             SizedBox(height: AppTheme.space4),
             // Menu Grid
             Padding(
@@ -118,9 +119,10 @@ class AccountPage extends StatelessWidget {
   }
 
   Widget _buildStatsRow() {
+    final service = UserService();
     final stats = [
-      {'icon': Icons.shopping_bag_outlined, 'value': '12', 'label': 'Orders'},
-      {'icon': Icons.favorite_border, 'value': '5', 'label': 'Wishlist'},
+      {'icon': Icons.shopping_bag_outlined, 'value': '${service.userOrders.length}', 'label': 'Orders'},
+      {'icon': Icons.favorite_border, 'value': '${service.userWishlist.length}', 'label': 'Wishlist'},
       {'icon': Icons.local_offer_outlined, 'value': '3', 'label': 'Coupons'},
       {'icon': Icons.star_border, 'value': '4.8', 'label': 'Rating'},
     ];
@@ -163,9 +165,10 @@ class AccountPage extends StatelessWidget {
     );
   }
 
-  Widget _buildQuickActions() {
+  Widget _buildQuickActions(BuildContext context) {
     final actions = [
-      {'icon': Icons.receipt_long_outlined, 'label': 'My Orders', 'color': AppTheme.primary},
+      {'icon': Icons.receipt_long_outlined, 'label': 'My Orders', 'route': 'OrderHistoryPage', 'color': AppTheme.primary},
+      {'icon': Icons.favorite_outline, 'label': 'Wishlist', 'route': 'WishlistPage', 'color': AppTheme.error},
       {'icon': Icons.location_on_outlined, 'label': 'Addresses', 'color': AppTheme.warning},
       {'icon': Icons.payment_outlined, 'label': 'Payment', 'color': AppTheme.success},
       {'icon': Icons.headset_mic_outlined, 'label': 'Support', 'color': const Color(0xFF7C3AED)},
@@ -182,7 +185,10 @@ class AccountPage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: actions.map((a) {
           return InkWell(
-            onTap: () {},
+            onTap: () {
+              final route = a['route'] as String?;
+              if (route != null) Navigator.pushNamed(context, route);
+            },
             child: Column(
               children: [
                 Container(

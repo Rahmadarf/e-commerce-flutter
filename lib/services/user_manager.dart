@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dummy_data.dart';
 
 class UserService extends ChangeNotifier {
   static final UserService _instance = UserService._internal();
@@ -9,7 +10,7 @@ class UserService extends ChangeNotifier {
   String _email = '';
   String _phone = '';
   String _address = '';
-  String _currentPassword = 'admin';
+  String _currentPassword = 'admin123';
   bool _isLoggedIn = false;
 
   String get name => _name;
@@ -18,6 +19,8 @@ class UserService extends ChangeNotifier {
   String get address => _address;
   String get currentPassword => _currentPassword;
   bool get isLoggedIn => _isLoggedIn;
+  List<Order> get userOrders => orders;
+  List<WishlistItem> get userWishlist => wishlistItems;
 
   void login(String email, String password) {
     if (password == _currentPassword || password == 'admin') {

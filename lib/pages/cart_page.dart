@@ -34,6 +34,10 @@ class _CartPageState extends State<CartPage> {
     if (!mounted) return;
     Navigator.pop(context);
     final nav = Navigator.of(context);
+    // Save order to history BEFORE clearing cart
+    final snapshotItems = List<CartItem>.from(dummyCart);
+    final snapshotTotal = _total;
+    placeOrder(snapshotItems, snapshotTotal);
     clearCart();
     setState(() => _promoApplied = false);
     nav.pushNamedAndRemoveUntil('HomePage', (route) => false);
