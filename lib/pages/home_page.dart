@@ -96,37 +96,37 @@ class HomePageContent extends StatelessWidget {
                   ),
                   Padding(
                     padding: EdgeInsets.all(screenWidth * 0.08),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: screenWidth * 0.42 - screenWidth * 0.16,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppTheme.warning,
-                              borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppTheme.warning,
+                                borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                              ),
+                              child: const Text('🔥 FLASH SALE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                             ),
-                            child: const Text('🔥 FLASH SALE', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                          ),
-                          const SizedBox(height: 10),
-                          const Text('Diskon Hingga', style: TextStyle(color: Colors.white70, fontSize: 15)),
-                          const Text('70% OFF', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold, height: 1.1)),
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-                              boxShadow: AppTheme.shadow2,
+                            const SizedBox(height: 6),
+                            const Text('Diskon Hingga', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                            const Text('70% OFF', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold, height: 1.1)),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                                boxShadow: AppTheme.shadow2,
+                              ),
+                              child: const Text('Belanja Sekarang →', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 11)),
                             ),
-                            child: const Text('Belanja Sekarang →', style: TextStyle(color: AppTheme.primary, fontWeight: FontWeight.bold, fontSize: 13)),
-                          ),
-                        ],
-                      ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ],
